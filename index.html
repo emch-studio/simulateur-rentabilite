@@ -21,7 +21,7 @@ h1,h2,h3,.big{font-family:Urbanist,system-ui,sans-serif;font-weight:500;letter-s
 h1{font-size:clamp(30px,4vw,46px);line-height:1.08;max-width:900px}
 h1 span{color:#4d6079}
 .hero p{margin:12px 0 0;font-size:17px;color:#2f3d50;max-width:760px}
-main{max-width:1180px;margin:28px auto 60px;padding:0 24px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+main{max-width:1180px;margin:28px auto 60px;padding:0 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
 .carte{background:var(--carte);border:1px solid var(--ligne);border-radius:24px;padding:28px}
 .res{position:sticky;top:20px;display:flex;flex-direction:column;gap:18px}
 .etiq{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--acier);text-transform:uppercase;letter-spacing:.06em}
@@ -34,7 +34,7 @@ main{max-width:1180px;margin:28px auto 60px;padding:0 24px;display:grid;grid-tem
 .gain .etiq{color:#c9d3de}
 .curseur{margin:18px 0 6px}
 .curseur label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:15px}
-.curseur output{font:500 28px Urbanist,sans-serif;color:var(--miel)}
+.curseur output{font:500 28px Urbanist,sans-serif;color:var(--miel);white-space:nowrap;margin-left:12px}
 input[type=range]{width:100%;accent-color:var(--miel);margin-top:10px}
 .barres{display:flex;flex-direction:column;gap:10px;margin-top:18px}
 .barre{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;font-size:14px;color:#c9d3de}
@@ -65,6 +65,25 @@ details{margin-top:18px;border-top:1px solid var(--ligne);padding-top:14px;color
 summary{cursor:pointer;font-weight:600;color:var(--acier)}
 .raz{margin-top:14px;background:none;border:0;color:var(--acier);font:600 14px Manrope;cursor:pointer;padding:0;text-decoration:underline}
 .pied{max-width:1180px;margin:0 auto 40px;padding:0 24px;font-size:13px;color:var(--voile)}
+
+.etapes{display:flex;gap:6px;margin-bottom:18px}
+.etapes button{flex:1;height:6px;border:0;border-radius:6px;background:var(--ligne);cursor:pointer;padding:0}
+.etapes button.fait{background:var(--acier)}.etapes button.ici{background:var(--miel)}
+.num{font:500 13px 'Geist Mono',monospace;color:var(--voile)}
+.pas{display:none}.pas.ici{display:block}
+.pas h2{font-size:28px;margin:4px 0 6px}
+.pas .intro{margin:0 0 18px}
+.pourquoi{background:var(--givre);border-radius:14px;padding:14px 16px;font-size:14px;color:#2f3d50;margin:4px 0 16px}
+.pourquoi b{color:var(--encre)}
+.attention{background:#fdf0d9;border-radius:14px;padding:14px 16px;font-size:14px;color:#5c3d06;margin:0 0 16px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.nav button{border:0;border-radius:12px;padding:12px 20px;font:600 15px Manrope;cursor:pointer}
+.nav .suiv{background:var(--acier);color:#fff;margin-left:auto}
+.nav .prec{background:var(--givre);color:var(--acier)}
+.lecture{margin-top:14px;font-size:15px;color:var(--doux)}
+.lecture b{color:var(--encre)}
+.explic{font-size:14px;color:#c9d3de;margin-top:12px}
+.explic b{color:#fff}
 @media (max-width:900px){main{grid-template-columns:1fr}.res{position:static}.barre{grid-template-columns:1fr}.duo{grid-template-columns:1fr}.top .pill{display:none}}
 </style>
 </head>
@@ -72,10 +91,60 @@ summary{cursor:pointer;font-weight:600;color:var(--acier)}
 <header class="hero"><div class="in">
 <div class="top"><svg viewBox="0 0 398.1 99.9" role="img" aria-label="EMCH"><g transform="translate(49.93 49.93) scale(1.0855)"><polygon fill="#101a28" stroke="#101a28" points="-4.2,-37.5 -34.6,-20 -34.6,20 -4.2,37.5" stroke-width="5" stroke-linejoin="round"/><polygon fill="#8494a8" stroke="#8494a8" points="4.2,-37.5 34.6,-20 34.6,20 4.2,37.5" stroke-width="5" stroke-linejoin="round"/></g><g transform="translate(123.67 -7.07)"><path stroke="#101a28" d="M5.5 70 L59.5 70 M54.5 70 A24.5 24.5 0 1 0 48.2 86.4 M73 100 L73 40 M73 64 A18.5 18.5 0 0 1 110 64 L110 100 M110 64 A18.5 18.5 0 0 1 147 64 L147 100" fill="none" stroke-width="11"/><path stroke="#8494a8" d="M209.2 53.6 A24.5 24.5 0 1 0 209.2 86.4 M228.9 100 L228.9 14 M228.9 64 A18.5 18.5 0 0 1 265.9 64 L265.9 100" fill="none" stroke-width="11"/></g></svg><span class="pill">Simulateur · plateforme des installateurs</span></div>
 <h1>Combien de stations en plus <span>pour que la plateforme se paie ?</span></h1>
-<p>Réglez vos chiffres : le résultat se met à jour tout de suite.</p>
+<p>Cinq questions, une à la fois. Le résultat se met à jour à chaque réponse.</p>
 </div></header>
 
 <main>
+
+
+<section class="carte saisie">
+  <div class="etapes" id="etapes"></div>
+  <div class="pas ici" data-titre="Le réseau">
+    <span class="num">Étape 1 sur 5</span><h2>Combien d'installateurs équipés ?</h2>
+    <p class="intro">Le nombre de distributeurs qui utiliseront l'outil.</p>
+    <div class="champ"><div class="box"><input id="ni" inputmode="numeric" value="26"><span>installateurs</span></div></div>
+    <div class="pourquoi"><b>Pourquoi on vous le demande :</b> le coût de la plateforme se partage entre eux. Plus ils sont nombreux, moins chacun a besoin de vendre en plus pour la payer.</div>
+  </div>
+  <div class="pas" data-titre="La station">
+    <span class="num">Étape 2 sur 5</span><h2>Combien vous rapporte une station ?</h2>
+    <p class="intro">Le prix de vente moyen d'une station pour Innoclair, hors pose.</p>
+    <div class="champ"><div class="box"><input id="pv" inputmode="decimal" value="2 900"><span>€ HT</span></div></div>
+    <div class="champ"><label>Et la marge qu'il vous en reste</label><p class="aide">Ce qui reste une fois payés la fabrication et le transport, avant vos frais fixes.</p>
+      <div class="choix" id="mgc"><button type="button" data-m="" class="on">Je préfère ne pas la donner</button><button type="button" data-m="20">20 %</button><button type="button" data-m="30">30 %</button><button type="button" data-m="40">40 %</button></div>
+      <div class="box" style="margin-top:8px"><input id="mg" inputmode="decimal" placeholder="Autre valeur"><span>%</span></div></div>
+    <div class="pourquoi"><b>Comment lire la suite :</b> si vous ne donnez pas votre marge, chaque résultat s'affiche en fourchette, de 40 % (le moins de ventes nécessaires) à 20 % (le plus). Avec votre marge, le résultat devient un chiffre unique.</div>
+    <p class="lecture" id="lecMarge"></p>
+  </div>
+  <div class="pas" data-titre="Vos demandes">
+    <span class="num">Étape 3 sur 5</span><h2>Combien de vraies demandes par mois ?</h2>
+    <p class="intro">Facultatif. Seulement les demandes de devis ou de rappel laissées par un client, avec ses coordonnées.</p>
+    <div class="champ"><div class="box"><input id="dm" inputmode="numeric" placeholder="Par exemple 400"><span>par mois</span></div></div>
+    <div class="attention"><b>Attention aux chiffres de Google Ads et d'Analytics :</b> ils appellent « conversions » des clics sur un numéro de téléphone, sur le site d'un distributeur ou sur un formulaire de candidature. Ce ne sont pas des demandes. Comptez plutôt les demandes reçues dans votre espace professionnel.</div>
+    <div class="pourquoi"><b>Pourquoi on vous le demande :</b> pour traduire le seuil en effort concret, c'est-à-dire combien de demandes en plus sur 100 il faut transformer en vente.</div>
+    <p class="lecture" id="lecDem"></p>
+  </div>
+  <div class="pas" data-titre="La plateforme">
+    <span class="num">Étape 4 sur 5</span><h2>Ce que coûte la plateforme</h2>
+    <p class="intro">Les montants de notre proposition, à modifier si besoin.</p>
+    <div class="duo">
+      <div class="champ"><label for="pp">Participation au lancement</label><div class="box"><input id="pp" inputmode="decimal" value="100 000"><span>€ HT</span></div></div>
+      <div class="champ"><label for="pm">Maintenance</label><div class="box"><input id="pm" inputmode="decimal" value="30 000"><span>€ / an</span></div></div>
+    </div>
+    <div class="champ"><label for="pd">Durée de l'engagement</label><div class="box"><input id="pd" inputmode="numeric" value="5"><span>ans</span></div></div>
+    <div class="pourquoi"><b>Comment c'est compté :</b> la participation, payée une fois, et la maintenance de chaque année sont additionnées sur toute la durée, puis réparties à parts égales sur chaque année.</div>
+    <p class="lecture" id="lecCout"></p>
+  </div>
+  <div class="pas" data-titre="Le résultat">
+    <span class="num">Étape 5 sur 5</span><h2>Ce que ça veut dire</h2>
+    <div class="pourquoi" id="synthese"></div>
+    <p class="intro">Faites varier le curseur « Ce que vous y gagnez » : il montre ce que rapportent des ventes en plus, une fois la plateforme payée.</p>
+    <button class="raz" id="raz" type="button">Revenir aux valeurs de départ</button>
+    <details><summary>Les limites du calcul</summary>
+      <p>Le seuil dit à partir de quand la plateforme se paie, pas combien de ventes elle apportera. Prix prérempli : ordre de grandeur tiré de chiffres publiés en 2022 (plus de 5 M€ de chiffre d'affaires pour environ 1 700 stations). Montants hors taxes ; ni TVA, ni actualisation ; les revenus qui suivent une vente (entretien, pièces) ne sont pas comptés. Calcul indicatif : EMCH s'engage sur le travail, pas sur un nombre de ventes.</p>
+    </details>
+  </div>
+  <div class="nav"><button class="prec" id="prec" type="button">Précédent</button><button class="suiv" id="suiv" type="button">Suivant</button></div>
+</section>
 <section class="res" aria-live="polite">
   <div class="carte">
     <span class="etiq"><i></i>La plateforme se paie dès</span>
@@ -84,37 +153,14 @@ summary{cursor:pointer;font-weight:600;color:var(--acier)}
   </div>
   <div class="carte gain">
     <span class="etiq"><i></i>Ce que vous y gagnez</span>
-    <div class="curseur"><label for="hi">Si chaque installateur vend en plus, par an<output id="hiOut"></output></label>
+    <div class="curseur"><label for="hi">Si, grâce à l'outil, chaque installateur vend en plus par an<output id="hiOut"></output></label>
       <input type="range" id="hi" min="0" max="12" step="0.5" value="4.5"></div>
     <div class="barres">
       <div class="barre cout"><span>Coût de la plateforme</span><div class="t"><i id="bCout"></i></div></div>
       <div class="barre marge"><span>Marge en plus</span><div class="t"><i id="bMarge"></i></div></div>
     </div>
-    <div class="net"><span class="etiq" style="color:#c9d3de">Gagné chaque année, plateforme payée</span><div class="big" id="net">–</div></div>
+    <div class="net"><span class="etiq" style="color:#c9d3de">Gagné chaque année, plateforme payée</span><div class="big" id="net">–</div><p class="explic" id="explic"></p><p class="explic">Quelques stations de plus par an et par installateur, c'est très peu : nous connaissons un distributeur qui a plus de cinquante demandes en attente depuis plusieurs mois. Ce sont autant de ventes que l'outil aide à ne pas laisser filer.</p></div>
   </div>
-</section>
-
-<section class="carte saisie">
-  <h2>Vos chiffres</h2>
-  <p class="intro">Préremplis avec des ordres de grandeur. Remplacez-les par les vôtres.</p>
-  <div class="groupe">Le réseau</div>
-  <div class="champ"><label for="ni">Installateurs équipés</label><div class="box"><input id="ni" inputmode="numeric" value="26"><span>installateurs</span></div></div>
-  <div class="champ"><label for="pv">Prix de vente moyen d'une station</label><p class="aide">Pour Innoclair, hors pose</p><div class="box"><input id="pv" inputmode="decimal" value="2 900"><span>€ HT</span></div></div>
-  <div class="champ"><label>Marge sur une station vendue</label><p class="aide">Si vous ne la donnez pas, le résultat va de 20 à 40 %.</p>
-    <div class="choix" id="mgc"><button type="button" data-m="" class="on">Je ne sais pas</button><button type="button" data-m="20">20 %</button><button type="button" data-m="30">30 %</button><button type="button" data-m="40">40 %</button></div>
-    <div class="box" style="margin-top:8px"><input id="mg" inputmode="decimal" placeholder="Autre valeur"><span>%</span></div></div>
-  <div class="sep"></div>
-  <div class="groupe">La plateforme</div>
-  <div class="duo">
-    <div class="champ"><label for="pp">Participation</label><div class="box"><input id="pp" inputmode="decimal" value="100 000"><span>€ HT</span></div></div>
-    <div class="champ"><label for="pm">Maintenance</label><div class="box"><input id="pm" inputmode="decimal" value="30 000"><span>€ / an</span></div></div>
-  </div>
-  <div class="champ"><label for="pd">Durée de l'engagement</label><div class="box"><input id="pd" inputmode="numeric" value="5"><span>ans</span></div></div>
-  <button class="raz" id="raz" type="button">Revenir aux valeurs de départ</button>
-  <details><summary>Comment c'est calculé</summary>
-    <p>Le coût de la plateforme, participation et maintenance sur toute la durée, est réparti à parts égales sur chaque année. Le seuil est le nombre de stations dont la marge couvre ce coût annuel. Il dit à partir de quand la plateforme se paie, pas combien de ventes elle apportera.</p>
-    <p>Prix prérempli : ordre de grandeur tiré de chiffres publiés en 2022 (plus de 5 M€ de chiffre d'affaires pour environ 1 700 stations). Montants hors taxes ; ni TVA, ni actualisation ; les revenus qui suivent une vente (entretien, pièces) ne sont pas comptés. Calcul indicatif : EMCH s'engage sur le travail, pas sur un nombre de ventes.</p>
-  </details>
 </section>
 </main>
 <p class="pied">EMCH · emch-agence.fr · calcul indicatif, montants hors taxes. Rien n'est enregistré.</p>
@@ -122,7 +168,7 @@ summary{cursor:pointer;font-weight:600;color:var(--acier)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const ids=["ni","pv","mg","pp","pm","pd","hi"];const dep={};ids.forEach(i=>dep[i]=$(i).value);
+const ids=["ni","pv","mg","pp","pm","pd","hi","dm"];const dep={};ids.forEach(i=>dep[i]=$(i).value);
 const fmt=(v,d=0)=>new Intl.NumberFormat("fr-FR",{minimumFractionDigits:0,maximumFractionDigits:d}).format(v);
 const eur=v=>fmt(Math.round(v))+" €";
 const val=id=>{const t=$(id).value.replace(/[\s  ]/g,"").replace(",",".");if(t==="")return null;const n=Number(t);return Number.isFinite(n)?n:null};
@@ -130,6 +176,7 @@ const rg=(a,d)=>{const lo=Math.min(...a),hi=Math.max(...a);return Math.abs(lo-hi
 function calc(){
   const ni=val("ni"),pv=val("pv"),mg=val("mg"),pp=val("pp")??0,pm=val("pm")??0,pd=val("pd"),hi=Number($("hi").value);
   $("hiOut").textContent=fmt(hi,1)+" station"+(hi>=2?"s":"");
+  const dm=val("dm");
   if(!(ni>0&&pv>0&&pd>0)){$("seuil").textContent="–";$("seuilTxt").textContent="Indiquez le nombre d'installateurs, le prix et la durée.";$("net").textContent="–";return}
   const Ca=(pp+pm*pd)/pd;
   const ms=(mg>0&&mg<=100)?[mg]:[20,30,40];
@@ -145,17 +192,29 @@ function calc(){
   $("bCout").style.width=Math.max(8,Ca/mMax*100)+"%";$("bCout").textContent=eur(Ca);
   $("bMarge").style.width=Math.max(8,mid/mMax*100)+"%";$("bMarge").textContent=marges.length>1?eur(Math.min(...marges))+" à "+eur(Math.max(...marges)):eur(mid);
   const lo=Math.min(...nets),hiN=Math.max(...nets);
+  const S=res.map(Math.ceil);
+  $("lecMarge").innerHTML=ms.length>1?`Une station vous laisse entre <b>${eur(us[0])}</b> (20 %) et <b>${eur(us[2])}</b> (40 %) de marge.`:`Une station vous laisse <b>${eur(us[0])}</b> de marge.`;
+  $("lecCout").innerHTML=`Sur ${fmt(pd)} ans : ${eur(pp)} + ${fmt(pd)} × ${eur(pm)} = <b>${eur(pp+pm*pd)}</b>, soit <b>${eur(Ca)} par an</b> en moyenne.`;
+  let dem="";
+  if(dm>0){const D=dm*12;const p=S.map(x=>x/D*100);dem=`Avec ${fmt(D)} vraies demandes par an, il suffit d'en transformer <b>${rg(p,1)} de plus sur 100</b> pour payer la plateforme.`}
+  $("lecDem").innerHTML=dem||"Sans ce chiffre, le seuil reste exprimé en stations.";
+  $("synthese").innerHTML=`<b>La plateforme coûte ${eur(Ca)} par an.</b> Chaque station vendue en plus vous laisse ${ms.length>1?`${eur(us[0])} à ${eur(us[2])}`:eur(us[0])} de marge. Il faut donc <b>${rg(S,0)} stations de plus par an</b> pour tout le réseau, soit <b>${rg(parI,1)} par installateur</b>. Au-delà, chaque station vendue est un gain.${dem?" "+dem:""}`;
+  $("explic").innerHTML=`${fmt(hi,1)} station${hi>=2?"s":""} × ${fmt(ni)} installateurs = <b>${fmt(hi*ni,1)} stations de plus</b>, qui rapportent ${marges.length>1?`${eur(Math.min(...marges))} à ${eur(Math.max(...marges))}`:eur(mid)} de marge, moins ${eur(Ca)} de plateforme.`;
   const s=v=>(v>=0?"+":"−")+eur(Math.abs(v));
   $("net").className="big "+(lo>=0?"pos":hiN<0?"negv":"");
   $("net").innerHTML=(nets.length>1?`${s(lo)} à ${s(hiN)}`:s(lo))+`<small>${fmt(hi*ni,1)} stations de plus pour le réseau, soit ${s(nets.length>1?(lo+hiN)/2*pd:lo*pd)} sur ${fmt(pd)} ans${nets.length>1?" (marge à 30 %)":""}</small>`;
 }
 function joli(e){const n=val(e.target.id);if(n!=null&&Math.abs(n)>=1000)e.target.value=fmt(n)}
-["ni","pv","pp","pm","pd","mg"].forEach(i=>{$(i).addEventListener("input",()=>{if(i==="mg")mark($("mg").value.trim());calc()});$(i).addEventListener("blur",e=>{joli(e);calc()})});
+["ni","pv","pp","pm","pd","mg","dm"].forEach(i=>{$(i).addEventListener("input",()=>{if(i==="mg")mark($("mg").value.trim());calc()});$(i).addEventListener("blur",e=>{joli(e);calc()})});
 $("hi").addEventListener("input",calc);
 function mark(v){document.querySelectorAll("#mgc button").forEach(b=>b.classList.toggle("on",b.dataset.m===v))}
 document.querySelectorAll("#mgc button").forEach(b=>b.addEventListener("click",()=>{$("mg").value=b.dataset.m;mark(b.dataset.m);calc()}));
 $("raz").addEventListener("click",()=>{ids.forEach(i=>$(i).value=dep[i]);mark("");calc()});
-calc();
+const pas=[...document.querySelectorAll(".pas")];let k=0;
+const et=$("etapes");pas.forEach((p,i)=>{const b=document.createElement("button");b.type="button";b.title=p.dataset.titre;b.setAttribute("aria-label","Étape "+(i+1)+" : "+p.dataset.titre);b.onclick=()=>go(i);et.appendChild(b)});
+function go(i){k=Math.max(0,Math.min(pas.length-1,i));pas.forEach((p,j)=>p.classList.toggle("ici",j===k));[...et.children].forEach((b,j)=>{b.className=j<k?"fait":j===k?"ici":""});$("prec").style.visibility=k?"visible":"hidden";$("suiv").textContent=k===pas.length-1?"Recommencer":"Suivant";}
+$("suiv").onclick=()=>go(k===pas.length-1?0:k+1);$("prec").onclick=()=>go(k-1);
+go(0);calc();
 }
 </script>
 </body>
