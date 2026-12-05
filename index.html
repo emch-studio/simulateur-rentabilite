@@ -168,9 +168,9 @@ summary{cursor:pointer;font-weight:600;color:var(--acier)}
     </div>
     <div class="duo">
       <div class="champ"><label for="pd">Durée de l'engagement</label><div class="box"><input id="pd" inputmode="numeric" value="5"><span>ans</span></div></div>
-      <div class="champ"><label for="pa">Maintenance ensuite</label><div class="box"><input id="pa" inputmode="decimal" value="30 000"><span>€ / an</span></div></div>
+      <div class="champ"><label for="pa">Maintenance ensuite</label><div class="box"><input id="pa" inputmode="decimal" value="30 000"><span>€ / an</span></div><div class="choix" id="pac"><button type="button" data-a="r" class="on">Reconduite</button><button type="button" data-a="0">Arrêtée</button></div></div>
     </div>
-    <div class="pourquoi"><b>Comment ça se passe :</b> la participation se paie une fois, au lancement. La maintenance (mises à jour, sécurité, assistance des installateurs) se paie chaque année. À la fin de l'engagement, il se reconduit pour la même durée, au tarif indiqué ici. L'outil reste la propriété d'EMCH.</div>
+    <div class="pourquoi"><b>Comment ça se passe :</b> la participation se paie une fois, au lancement. La maintenance (mises à jour, sécurité, assistance des installateurs) se paie chaque année. À la fin de l'engagement, elle n'est plus obligatoire : Innoclair la reconduit pour la même durée, au tarif indiqué ici, ou l'arrête. L'outil reste la propriété d'EMCH.</div>
     <p class="lecture" id="lecCout"></p>
   </div>
   <div class="pas" data-titre="Le résultat">
@@ -200,7 +200,7 @@ summary{cursor:pointer;font-weight:600;color:var(--acier)}
       <input type="range" id="hi" min="0" max="12" step="0.5" value="4.5"><p class="aide-c" id="hiAide"></p></div>
     <div class="cle" id="cle"><span id="remT">La participation est remboursée en</span><b id="rem">–</b><small id="remS"></small></div>
     <div class="deuxg">
-      <div><span>Puis chaque année, maintenance payée</span><b id="g2">–</b><small id="g2s"></small></div>
+      <div><span>Chaque année, une fois la maintenance payée</span><b id="g2">–</b><small id="g2s"></small></div>
       <div><span>Gagné en tout sur <select id="hz"><option value="5">5 ans</option><option value="10" selected>10 ans</option><option value="15">15 ans</option></select></span><b id="g3">–</b><small id="g3s"></small></div>
     </div>
     <div class="graph" id="graph" aria-label="Coût et marge en plus, année par année"></div>
@@ -233,27 +233,26 @@ function calc(){
   const mtxt=connue?`une marge de ${fmt(mg,1)} %`:"une marge de 30 %, à remplacer par la vôtre à l'étape 2";
   const Ca=(pp+pm*pd)/pd,seuilI=Ca/u/ni,seuilR=Math.ceil(Ca/u);
   let sumN=0;for(let y=1;y<=pd;y++)sumN+=ni+ng*(y-1);
-  const hiReq=(pp+pm*pd)/(u*sumN),rgI=[20,40].map(m=>(pp+pm*pd)/(pv*m/100*sumN));
+  const hiReq=(pp+pm*pd)/(u*sumN),hiP=pp/(u*sumN),rgI=[20,40].map(m=>(pp+pm*pd)/(pv*m/100*sumN));
   $("seuilTxt").innerHTML=`Pour couvrir ce coût, il suffit en moyenne de <b>${fmt(hiReq,1)} station${hiReq>=2?"s":""} de plus par installateur et par an</b>, soit ${fmt(seuilR)} pour le réseau${connue?"":` (de ${fmt(Math.min(...rgI),1)} à ${fmt(Math.max(...rgI),1)} selon que votre marge est de 40 ou de 20 %)`}.`;
-  $("hiAide").textContent=`Repère : à ${fmt(hiReq,1)} station${hiReq>=2?"s":""}, la participation et la maintenance sont payées sur les ${fmt(pd)} ans de l'engagement ; à ${fmt(2*hiReq,1)}, c'est le double.`;
+  $("hiAide").textContent=`Repère : à ${fmt(hiP,1)} station${hiP>=2?"s":""}, les ${eur(pp)} sont remboursés pendant les ${fmt(pd)} ans de l'engagement ; à ${fmt(hiReq,1)}, la maintenance l'est aussi.`;
   // année par année
   const Y=[];let cum=0,retour=null,cumNet=0,mois=null;
   for(let y=1;y<=Math.max(H,pd+1,30);y++){
     const n=ni+ng*(y-1),st=hi*n,mar=st*u,maint=y<=pd?pm:pa,cout=(y===1?pp:0)+maint;
     cum+=mar-cout;if(retour==null&&cum>=0)retour=y;
     const net=mar-maint;
-    if(mois==null&&net>0&&cumNet+net>=pp){mois=(y-1)*12+Math.ceil((pp-cumNet)/(net/12));}
-    cumNet+=net;Y.push({y,n,st,mar,cout,maint,cum,net});}
+    if(mois==null&&mar>0&&cumNet+mar>=pp){mois=(y-1)*12+Math.ceil((pp-cumNet)/(mar/12));}
+    cumNet+=mar;Y.push({y,n,st,mar,cout,maint,cum,net});}
   const fmtM=m=>m<=12?`${fmt(m)} mois`:`${fmt(Math.floor(m/12))} an${m>=24?"s":""}${m%12?` et ${fmt(m%12)} mois`:""}`;
-  const okR=hi>0&&mois!=null&&mois<=pd*12;
+  const okR=hi>0&&mois!=null&&mois<=pd*12,y1=Y[0],tP=`Les ${eur(pp)} de participation sont remboursés en`;
   $("cle").classList.toggle("bas",hi>0&&!okR);
-  if(hi<=0){$("remT").textContent="La participation est remboursée en";$("rem").textContent="–";$("remS").textContent="Déplacez le curseur.";}
-  else if(okR){$("remT").textContent="La participation est remboursée en";$("rem").textContent=fmtM(mois);$("remS").textContent=`pendant l'engagement de ${fmt(pd)} ans, grâce à la marge des ventes en plus, maintenance payée`;}
-  else{const cible=Math.round(hiReq*10)/10,manque=Math.round((cible-hi)*10)/10;
-    $("remT").textContent=`Pour rembourser la participation pendant les ${fmt(pd)} ans de l'engagement, il faut`;
-    $("rem").textContent=`${fmt(hiReq,1)} stations`;
+  if(hi<=0){$("remT").textContent=tP;$("rem").textContent="–";$("remS").textContent="Déplacez le curseur.";}
+  else if(okR){$("remT").textContent=tP;$("rem").textContent=fmtM(mois);$("remS").textContent=`par la marge des ventes en plus (${eur(y1.mar)} la 1re année). La maintenance se compte à part, juste en dessous.`;}
+  else{const cible=Math.round(hiP*10)/10,manque=Math.round((cible-hi)*10)/10;
+    $("remT").textContent=`Pour rembourser les ${eur(pp)} pendant les ${fmt(pd)} ans de l'engagement, il faut`;
+    $("rem").textContent=`${fmt(hiP,1)} station${hiP>=2?"s":""}`;
     $("remS").textContent=`de plus par installateur et par an. À ${fmt(hi,1)}, ${manque>=.1?`il en manque ${fmt(manque,1)}`:"c'est presque : il en manque moins de 0,1"}.`;}
-  const y1=Y[0];
   $("g2").textContent=sg(y1.net);$("g2").className=y1.net>=0?"pos":"negv";
   $("g2s").textContent=ng>0?`la 1re année, puis davantage chaque année avec les nouveaux installateurs`:`${fmt(y1.st,1)} stations de plus × ${eur(u)}, moins ${eur(pm)}`;
   const cH=Y[H-1].cum;$("g3").textContent=sg(cH);$("g3").className=cH>=0?"pos":"negv";
@@ -267,24 +266,27 @@ function calc(){
   vis.forEach((o,i)=>{const x=P+i*bw,w=bw*.36;
     g+=`<rect x="${x+bw*.1}" y="${yb(o.cout)}" width="${w}" height="${Hg-P-yb(o.cout)}" rx="3" fill="#8494a8"/><rect x="${x+bw*.1+w+2}" y="${yb(o.mar)}" width="${w}" height="${Hg-P-yb(o.mar)}" rx="3" fill="#f4a72c"/>`;
     g+=`<text x="${x+bw/2}" y="${Hg-8}" fill="#9fb0c4" font-size="11" text-anchor="middle" font-family="Manrope">An ${o.y}</text>`;});
-  if(pd<H)g+=`<line x1="${P+pd*bw}" x2="${P+pd*bw}" y1="${P-10}" y2="${Hg-P}" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4"/><text x="${P+pd*bw+6}" y="${P-2}" fill="#c9d3de" font-size="11" font-family="Manrope">fin de l'engagement, reconduit</text>`;
+  if(pd<H)g+=`<line x1="${P+pd*bw}" x2="${P+pd*bw}" y1="${P-10}" y2="${Hg-P}" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4"/><text x="${P+pd*bw+6}" y="${P-2}" fill="#c9d3de" font-size="11" font-family="Manrope">${pa>0?"fin de l'engagement, reconduit":"fin de l'engagement, maintenance arrêtée"}</text>`;
   g+=`<polyline fill="none" stroke="#7fe0a8" stroke-width="2.5" points="${vis.map((o,i)=>`${P+i*bw+bw/2},${yc(o.cum)}`).join(" ")}"/>`;
   const last=vis.at(-1);g+=`<text x="${W-P}" y="${Math.max(12,yc(last.cum)-8)}" fill="#7fe0a8" font-size="12" font-weight="700" text-anchor="end" font-family="Manrope">${sg(last.cum)}</text></svg>`;
   $("graph").innerHTML=g;
-  $("explic").innerHTML=`<p><b>Marge en plus</b> : ${fmt(hi,1)} station${hi>=2?"s":""} × ${fmt(ni)} installateurs × ${eur(u)} = <b>${eur(y1.mar)} la 1re année</b>${ng>0?`, puis ${fmt(ng)} installateur${ng>1?"s":""} de plus chaque année (${fmt(ni+ng*(H-1))} l'année ${H})`:""}.</p><p><b>Ce que vous payez</b> : ${eur(pp)} de participation la 1re année, ${eur(pm)} de maintenance chaque année pendant ${fmt(pd)} ans, puis ${eur(pa)} par an si vous reconduisez.</p><p><b>Remboursement de la participation</b> : chaque mois, la marge en plus moins la maintenance s'accumule jusqu'à atteindre ${eur(pp)}.</p><p>Montants hors taxes ; ni TVA, ni actualisation ; les revenus qui suivent une vente (entretien, pièces) ne sont pas comptés. Calcul indicatif : EMCH s'engage sur le travail, pas sur un nombre de ventes.</p>`;
+  $("explic").innerHTML=`<p><b>Marge en plus</b> : ${fmt(hi,1)} station${hi>=2?"s":""} × ${fmt(ni)} installateurs × ${eur(u)} = <b>${eur(y1.mar)} la 1re année</b>${ng>0?`, puis ${fmt(ng)} installateur${ng>1?"s":""} de plus chaque année (${fmt(ni+ng*(H-1))} l'année ${H})`:""}.</p><p><b>Ce que vous payez</b> : ${eur(pp)} de participation la 1re année, ${eur(pm)} de maintenance chaque année pendant ${fmt(pd)} ans, ${pa>0?`puis ${eur(pa)} par an si vous la reconduisez`:"puis plus rien si vous l'arrêtez"}.</p><p><b>Remboursement de la participation</b> : la marge en plus s'accumule, mois après mois, jusqu'à atteindre ${eur(pp)}. La maintenance se compte à part : le gain de chaque année et le total sont calculés maintenance payée.</p><p>Montants hors taxes ; ni TVA, ni actualisation ; les revenus qui suivent une vente (entretien, pièces) ne sont pas comptés. Calcul indicatif : EMCH s'engage sur le travail, pas sur un nombre de ventes.</p>`;
   // lectures des étapes
   $("lecMarge").innerHTML=connue?`Une station vous laisse <b>${eur(u)}</b> de marge.`:`Une station vous laisse entre <b>${eur(pv*.2)}</b> (20 %) et <b>${eur(pv*.4)}</b> (40 %) de marge. Les gains sont calculés à 30 %, soit ${eur(u)}.`;
-  $("lecCout").innerHTML=`Sur les ${fmt(pd)} ans de l'engagement : ${eur(pp)} + ${fmt(pd)} × ${eur(pm)} = <b>${eur(pp+pm*pd)}</b>. Ensuite : ${eur(pa)} par an.`;
+  $("lecCout").innerHTML=`Sur les ${fmt(pd)} ans de l'engagement : ${eur(pp)} + ${fmt(pd)} × ${eur(pm)} = <b>${eur(pp+pm*pd)}</b>. Ensuite : ${pa>0?`${eur(pa)} par an si la maintenance est reconduite`:"rien, maintenance arrêtée"}.`;
   let dem="";const D=((dm||0)+(dd||0))*12;
   if(D>0){const p=seuilR/D*100;dem=`Avec ${fmt(D)} demandes par an${dd>0?" pour tout le réseau":", celles reçues par Innoclair"}, il suffit d'en transformer <b>${fmt(p,1)} de plus sur 100</b> pour couvrir le coût de la plateforme.`}
   $("lecDem").innerHTML=dem||"Sans ce chiffre, le résultat reste exprimé en stations.";
-  $("synthese").innerHTML=`<b>Vous investissez ${eur(pp)} une fois, puis ${eur(pm)} par an.</b> Si chaque installateur vend ${fmt(hi,1)} station${hi>=2?"s":""} de plus par an (${fmt(y1.st,1)} pour le réseau), la participation est remboursée en <b>${mois!=null&&hi>0?fmtM(mois):"plus de temps que prévu"}</b>. Ensuite, chaque année vous laisse <b>${sg(y1.net)}</b>, maintenance payée. Sur ${fmt(H)} ans : <b>${sg(cH)}</b>.${dem?" "+dem:""}`;
+  $("synthese").innerHTML=`<b>Vous investissez ${eur(pp)} une fois, puis ${eur(pm)} par an.</b> Si chaque installateur vend ${fmt(hi,1)} station${hi>=2?"s":""} de plus par an (${fmt(y1.st,1)} pour le réseau), les ${eur(pp)} de participation sont remboursés en <b>${mois!=null&&hi>0?fmtM(mois):"plus de temps que prévu"}</b> par la marge en plus. Chaque année vous laisse <b>${sg(y1.net)}</b>, maintenance payée. Sur ${fmt(H)} ans : <b>${sg(cH)}</b>.${dem?" "+dem:""}`;
 }
 function joli(e){const n=val(e.target.id);if(n!=null&&Math.abs(n)>=1000)e.target.value=fmt(n)}
 ["ni","ng","pv","pp","pm","pd","pa","mg","dm","dd"].forEach(i=>{$(i).addEventListener("input",()=>{if(i==="mg")mark($("mg").value.trim());calc()});$(i).addEventListener("blur",e=>{joli(e);calc()})});
 $("hi").addEventListener("input",calc);$("hz").addEventListener("change",calc);
 function mark(v){document.querySelectorAll("#mgc button").forEach(b=>b.classList.toggle("on",b.dataset.m===v))}
 document.querySelectorAll("#mgc button").forEach(b=>b.addEventListener("click",()=>{$("mg").value=b.dataset.m;mark(b.dataset.m);calc()}));
+function markA(){const a=val("pa")??0;document.querySelectorAll("#pac button").forEach(b=>b.classList.toggle("on",b.dataset.a==="0"?a===0:a>0))}
+document.querySelectorAll("#pac button").forEach(b=>b.addEventListener("click",()=>{$("pa").value=b.dataset.a==="0"?"0":$("pm").value;markA();calc()}));
+$("pa").addEventListener("input",markA);
 $("raz").addEventListener("click",()=>{ids.forEach(i=>$(i).value=dep[i]);$("hz").value="10";mark("");calc()});
 const pas=[...document.querySelectorAll(".pas")];let k=0;
 const et=$("etapes");pas.forEach((p,i)=>{const b=document.createElement("button");b.type="button";b.title=p.dataset.titre;b.setAttribute("aria-label","Étape "+(i+1)+" : "+p.dataset.titre);b.onclick=()=>go(i);et.appendChild(b)});
