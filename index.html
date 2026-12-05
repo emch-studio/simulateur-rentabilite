@@ -23,7 +23,7 @@ h1 span{color:#4d6079}
 .hero p{margin:12px 0 0;font-size:17px;color:#2f3d50;max-width:760px}
 main{max-width:1180px;margin:28px auto 60px;padding:0 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
 .carte{background:var(--carte);border:1px solid var(--ligne);border-radius:24px;padding:28px}
-.res{position:sticky;top:20px;display:flex;flex-direction:column;gap:18px}
+.res{display:flex;flex-direction:column;gap:18px}
 .etiq{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--acier);text-transform:uppercase;letter-spacing:.06em}
 .etiq i{width:8px;height:8px;border-radius:9px;background:var(--miel)}
 .big{font-size:clamp(52px,7vw,84px);line-height:1;margin-top:12px}
@@ -46,7 +46,7 @@ input[type=range]{width:100%;accent-color:var(--miel);margin-top:10px}
 .net .big{font-size:clamp(40px,5vw,56px)}
 .net .big small{color:#c9d3de}
 .pos{color:#7fe0a8}.negv{color:#f6a08f}
-.saisie h2{font-size:26px}
+.saisie{position:sticky;top:20px}.saisie h2{font-size:26px}
 .saisie .intro{margin:6px 0 20px;color:var(--doux);font-size:15px}
 .champ{margin-bottom:16px}
 .champ label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
@@ -84,7 +84,19 @@ summary{cursor:pointer;font-weight:600;color:var(--acier)}
 .lecture b{color:var(--encre)}
 .explic{font-size:14px;color:#c9d3de;margin-top:12px}
 .explic b{color:#fff}
-@media (max-width:900px){main{grid-template-columns:1fr}.res{position:static}.barre{grid-template-columns:1fr}.duo{grid-template-columns:1fr}.top .pill{display:none}}
+
+.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.trois div{background:rgba(255,255,255,.06);border-radius:14px;padding:14px}
+.trois span{display:block;font-size:13px;color:#c9d3de;min-height:34px}
+.trois b{display:block;font:500 clamp(22px,2.4vw,30px)/1.1 Urbanist,sans-serif;letter-spacing:-.02em;margin-top:6px}
+.trois small{display:block;font-size:12px;color:#9fb0c4;margin-top:6px}
+.trois select{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:6px;font:600 13px Manrope;padding:1px 4px}
+.trois select option{color:#101a28}
+.graph{margin-top:18px}
+.graph svg{display:block;width:100%;height:auto}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#c9d3de;margin-top:8px}
+.leg i{display:inline-block;width:12px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+@media (max-width:900px){main{grid-template-columns:1fr}.res{position:static}.saisie{position:static}.barre{grid-template-columns:1fr}.duo{grid-template-columns:1fr}.trois{grid-template-columns:1fr}.trois span{min-height:0}.top .pill{display:none}}
 </style>
 </head>
 <body>
@@ -103,7 +115,8 @@ summary{cursor:pointer;font-weight:600;color:var(--acier)}
     <span class="num">Étape 1 sur 5</span><h2>Combien d'installateurs équipés ?</h2>
     <p class="intro">Le nombre de distributeurs qui utiliseront l'outil.</p>
     <div class="champ"><div class="box"><input id="ni" inputmode="numeric" value="26"><span>installateurs</span></div></div>
-    <div class="pourquoi"><b>Pourquoi on vous le demande :</b> le coût de la plateforme se partage entre eux. Plus ils sont nombreux, moins chacun a besoin de vendre en plus pour la payer.</div>
+    <div class="champ"><label for="ng">Nouveaux installateurs équipés chaque année</label><p class="aide">Les distributeurs qui rejoindront le réseau ou l'outil dans les années à venir.</p><div class="box"><input id="ng" inputmode="numeric" value="0"><span>par an</span></div></div>
+    <div class="pourquoi"><b>Pourquoi on vous le demande :</b> le coût de la plateforme est le même quel que soit le nombre d'installateurs. Chaque installateur en plus vend en plus, sans coût en plus pour Innoclair. Le coût se partage aussi entre eux. Plus ils sont nombreux, moins chacun a besoin de vendre en plus pour la payer.</div>
   </div>
   <div class="pas" data-titre="La station">
     <span class="num">Étape 2 sur 5</span><h2>Combien vous rapporte une station ?</h2>
@@ -116,11 +129,12 @@ summary{cursor:pointer;font-weight:600;color:var(--acier)}
     <p class="lecture" id="lecMarge"></p>
   </div>
   <div class="pas" data-titre="Vos demandes">
-    <span class="num">Étape 3 sur 5</span><h2>Combien de vraies demandes par mois ?</h2>
-    <p class="intro">Facultatif. Seulement les demandes de devis ou de rappel laissées par un client, avec ses coordonnées.</p>
-    <div class="champ"><div class="box"><input id="dm" inputmode="numeric" placeholder="Par exemple 400"><span>par mois</span></div></div>
-    <div class="attention"><b>Attention aux chiffres de Google Ads et d'Analytics :</b> ils appellent « conversions » des clics sur un numéro de téléphone, sur le site d'un distributeur ou sur un formulaire de candidature. Ce ne sont pas des demandes. Comptez plutôt les demandes reçues dans votre espace professionnel.</div>
-    <div class="pourquoi"><b>Pourquoi on vous le demande :</b> pour traduire le seuil en effort concret, c'est-à-dire combien de demandes en plus sur 100 il faut transformer en vente.</div>
+    <span class="num">Étape 3 sur 5</span><h2>Combien de demandes par mois ?</h2>
+    <p class="intro">Facultatif. Une demande, c'est un particulier ou un professionnel qui demande un devis ou à être rappelé pour une station, en laissant ses coordonnées.</p>
+    <div class="champ"><label for="dm">Demandes reçues par Innoclair</label><p class="aide">Formulaires du site, appels, salons : celles que vous transmettez ensuite aux distributeurs.</p><div class="box"><input id="dm" inputmode="numeric" placeholder="Par exemple 430"><span>par mois</span></div></div>
+    <div class="champ"><label for="dd">Demandes reçues directement par les distributeurs</label><p class="aide">Leurs propres clients, leur site, le bouche-à-oreille. Laissez vide si vous ne le savez pas.</p><div class="box"><input id="dd" inputmode="numeric" placeholder="Si vous le savez"><span>par mois</span></div></div>
+    <div class="attention"><b>Ce qui n'est pas une demande :</b> un clic sur un numéro de téléphone, un clic vers le site d'un distributeur, une question posée sur le blog, une candidature pour devenir distributeur, une demande en double. Google Ads et Analytics les comptent souvent comme des « conversions » : ne les additionnez pas.</div>
+    <div class="pourquoi"><b>Pourquoi on vous le demande :</b> pour dire combien de demandes en plus, sur 100, il faut transformer en vente pour que la plateforme se paie. Plus vous comptez de demandes, plus l'effort est petit.</div>
     <p class="lecture" id="lecDem"></p>
   </div>
   <div class="pas" data-titre="La plateforme">
@@ -155,11 +169,15 @@ summary{cursor:pointer;font-weight:600;color:var(--acier)}
     <span class="etiq"><i></i>Ce que vous y gagnez</span>
     <div class="curseur"><label for="hi">Si, grâce à l'outil, chaque installateur vend en plus par an<output id="hiOut"></output></label>
       <input type="range" id="hi" min="0" max="12" step="0.5" value="4.5"></div>
-    <div class="barres">
-      <div class="barre cout"><span>Coût de la plateforme</span><div class="t"><i id="bCout"></i></div></div>
-      <div class="barre marge"><span>Marge en plus</span><div class="t"><i id="bMarge"></i></div></div>
+    <div class="trois">
+      <div><span>Chaque année de l'engagement</span><b id="g1">–</b><small id="g1s"></small></div>
+      <div><span>Chaque année ensuite</span><b id="g2">–</b><small id="g2s"></small></div>
+      <div><span>Cumulé sur <select id="hz"><option value="5">5 ans</option><option value="10" selected>10 ans</option><option value="15">15 ans</option></select></span><b id="g3">–</b><small id="g3s"></small></div>
     </div>
-    <div class="net"><span class="etiq" style="color:#c9d3de">Gagné chaque année, plateforme payée</span><div class="big" id="net">–</div><p class="explic" id="explic"></p><p class="explic">Quelques stations de plus par an et par installateur, c'est très peu : nous connaissons un distributeur qui a plus de cinquante demandes en attente depuis plusieurs mois. Ce sont autant de ventes que l'outil aide à ne pas laisser filer.</p></div>
+    <div class="graph" id="graph" aria-label="Coût et marge en plus, année par année"></div>
+    <div class="leg"><span><i style="background:#8494a8"></i>Coût de la plateforme</span><span><i style="background:var(--miel)"></i>Marge en plus</span><span><i style="background:#7fe0a8;height:3px"></i>Gain cumulé</span></div>
+    <p class="explic" id="explic"></p>
+    <p class="explic">Quelques stations de plus par an et par installateur, c'est très peu : nous connaissons un distributeur qui a plus de cinquante demandes en attente depuis plusieurs mois. Ce sont autant de ventes que l'outil aide à ne pas laisser filer.</p>
   </div>
 </section>
 </main>
@@ -168,48 +186,61 @@ summary{cursor:pointer;font-weight:600;color:var(--acier)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const ids=["ni","pv","mg","pp","pm","pd","hi","dm"];const dep={};ids.forEach(i=>dep[i]=$(i).value);
+const ids=["ni","ng","pv","mg","pp","pm","pd","hi","dm","dd"];const dep={};ids.forEach(i=>dep[i]=$(i).value);
 const fmt=(v,d=0)=>new Intl.NumberFormat("fr-FR",{minimumFractionDigits:0,maximumFractionDigits:d}).format(v);
 const eur=v=>fmt(Math.round(v))+" €";
+const keur=v=>Math.abs(v)>=1e6?fmt(v/1e6,1)+" M€":Math.abs(v)>=1e4?fmt(Math.round(v/1000))+" k€":eur(v);
+const sg=v=>(v>=0?"+":"−")+eur(Math.abs(v));
 const val=id=>{const t=$(id).value.replace(/[\s  ]/g,"").replace(",",".");if(t==="")return null;const n=Number(t);return Number.isFinite(n)?n:null};
 const rg=(a,d)=>{const lo=Math.min(...a),hi=Math.max(...a);return Math.abs(lo-hi)<1e-9?fmt(lo,d):fmt(lo,d)+" à "+fmt(hi,d)};
 function calc(){
-  const ni=val("ni"),pv=val("pv"),mg=val("mg"),pp=val("pp")??0,pm=val("pm")??0,pd=val("pd"),hi=Number($("hi").value);
+  const ni=val("ni"),ng=Math.max(0,val("ng")??0),pv=val("pv"),mg=val("mg"),pp=val("pp")??0,pm=val("pm")??0,pd=val("pd"),hi=Number($("hi").value),dm=val("dm"),dd=val("dd"),H=Number($("hz").value);
   $("hiOut").textContent=fmt(hi,1)+" station"+(hi>=2?"s":"");
-  const dm=val("dm");
-  if(!(ni>0&&pv>0&&pd>0)){$("seuil").textContent="–";$("seuilTxt").textContent="Indiquez le nombre d'installateurs, le prix et la durée.";$("net").textContent="–";return}
+  if(!(ni>0&&pv>0&&pd>0)){$("seuil").textContent="–";$("seuilTxt").textContent="Indiquez le nombre d'installateurs, le prix et la durée.";return}
   const Ca=(pp+pm*pd)/pd;
-  const ms=(mg>0&&mg<=100)?[mg]:[20,30,40];
-  const us=ms.map(m=>pv*m/100);
-  const res=us.map(u=>Ca/u);
-  const parI=res.map(r=>r/ni);
+  const connue=mg>0&&mg<=100, ms=connue?[mg]:[20,30,40], us=ms.map(m=>pv*m/100);
+  const u=connue?us[0]:pv*0.30, mtxt=connue?`marge de ${fmt(mg,1)} %`:"marge de 30 %, milieu de la fourchette";
+  const res=us.map(x=>Ca/x), parI=res.map(r=>r/ni), S=res.map(Math.ceil);
   $("seuil").innerHTML=`${rg(parI,1)}<small>station${Math.max(...parI)>=2?"s":""} de plus par installateur et par an</small>`;
-  $("seuilTxt").innerHTML=`Soit <b>${rg(res.map(Math.ceil),0)} stations de plus par an</b> pour les ${fmt(ni)} installateurs${ms.length>1?", selon une marge de 40 à 20 %":""}. La plateforme coûte en moyenne <b>${eur(Ca)} par an</b> sur ${fmt(pd)} ans.`;
-  const marges=us.map(u=>hi*ni*u);
-  const nets=marges.map(m=>m-Ca);
-  const mMax=Math.max(...marges,Ca)*1.05||1;
-  const mid=marges.length>1?marges[1]:marges[0];
-  $("bCout").style.width=Math.max(8,Ca/mMax*100)+"%";$("bCout").textContent=eur(Ca);
-  $("bMarge").style.width=Math.max(8,mid/mMax*100)+"%";$("bMarge").textContent=marges.length>1?eur(Math.min(...marges))+" à "+eur(Math.max(...marges)):eur(mid);
-  const lo=Math.min(...nets),hiN=Math.max(...nets);
-  const S=res.map(Math.ceil);
-  $("lecMarge").innerHTML=ms.length>1?`Une station vous laisse entre <b>${eur(us[0])}</b> (20 %) et <b>${eur(us[2])}</b> (40 %) de marge.`:`Une station vous laisse <b>${eur(us[0])}</b> de marge.`;
-  $("lecCout").innerHTML=`Sur ${fmt(pd)} ans : ${eur(pp)} + ${fmt(pd)} × ${eur(pm)} = <b>${eur(pp+pm*pd)}</b>, soit <b>${eur(Ca)} par an</b> en moyenne.`;
-  let dem="";
-  if(dm>0){const D=dm*12;const p=S.map(x=>x/D*100);dem=`Avec ${fmt(D)} vraies demandes par an, il suffit d'en transformer <b>${rg(p,1)} de plus sur 100</b> pour payer la plateforme.`}
+  $("seuilTxt").innerHTML=`Soit <b>${rg(S,0)} stations de plus par an</b> pour les ${fmt(ni)} installateurs${connue?"":", selon une marge de 40 à 20 %"}. La plateforme coûte en moyenne <b>${eur(Ca)} par an</b> pendant les ${fmt(pd)} ans de l'engagement, puis ${eur(pm)} par an de maintenance si vous la reconduisez.`;
+  // projection année par année : coût réel (participation l'année 1), installateurs qui augmentent
+  const Y=[];let cum=0,retour=null;
+  for(let y=1;y<=Math.max(H,pd+1);y++){const n=ni+ng*(y-1),st=hi*n,mar=st*u,cout=(y===1?pp:0)+pm;cum+=mar-cout;if(retour==null&&cum>=0)retour=y;Y.push({y,n,st,mar,cout,cum})}
+  const eng=Y.slice(0,pd),apres=Y[pd];
+  const g1=eng.reduce((a,o)=>a+o.mar-o.cout,0)/pd;
+  $("g1").textContent=sg(g1);$("g1").className=g1>=0?"pos":"negv";
+  $("g1s").textContent=`en moyenne sur ${fmt(pd)} ans, plateforme payée`;
+  $("g2").textContent=sg(apres.mar-apres.cout);$("g2").className="pos";
+  $("g2s").textContent=`dès l'année ${pd+1}, avec la maintenance seule (${eur(pm)})`;
+  const cH=Y[H-1].cum;$("g3").textContent=sg(cH);$("g3").className=cH>=0?"pos":"negv";
+  $("g3s").textContent=retour?`outil remboursé dès l'année ${retour}`:`outil pas encore remboursé`;
+  // graphique
+  const W=560,Hg=200,P=26,bw=(W-P*2)/H,vis=Y.slice(0,H);
+  const mx=Math.max(...vis.map(o=>Math.max(o.mar,o.cout)),1),cmn=Math.min(0,...vis.map(o=>o.cum)),cmx=Math.max(0,...vis.map(o=>o.cum));
+  const yb=v=>Hg-P-(v/mx)*(Hg-P*2), yc=v=>Hg-P-((v-cmn)/((cmx-cmn)||1))*(Hg-P*2);
+  let g=`<svg viewBox="0 0 ${W} ${Hg}"><line x1="${P}" x2="${W-P}" y1="${Hg-P}" y2="${Hg-P}" stroke="rgba(255,255,255,.2)"/>`;
+  vis.forEach((o,i)=>{const x=P+i*bw,w=bw*.36;
+    g+=`<rect x="${x+bw*.1}" y="${yb(o.cout)}" width="${w}" height="${Hg-P-yb(o.cout)}" rx="3" fill="#8494a8"/><rect x="${x+bw*.1+w+2}" y="${yb(o.mar)}" width="${w}" height="${Hg-P-yb(o.mar)}" rx="3" fill="#f4a72c"/>`;
+    g+=`<text x="${x+bw/2}" y="${Hg-8}" fill="#9fb0c4" font-size="11" text-anchor="middle" font-family="Manrope">An ${o.y}</text>`;});
+  if(pd<H)g+=`<line x1="${P+pd*bw}" x2="${P+pd*bw}" y1="${P-10}" y2="${Hg-P}" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4"/><text x="${P+pd*bw+6}" y="${P-2}" fill="#c9d3de" font-size="11" font-family="Manrope">fin de l'engagement</text>`;
+  g+=`<polyline fill="none" stroke="#7fe0a8" stroke-width="2.5" points="${vis.map((o,i)=>`${P+i*bw+bw/2},${yc(o.cum)}`).join(" ")}"/>`;
+  const last=vis.at(-1);g+=`<text x="${W-P}" y="${yc(last.cum)-8}" fill="#7fe0a8" font-size="12" font-weight="700" text-anchor="end" font-family="Manrope">${sg(last.cum).replace(" €","")} €</text></svg>`;
+  $("graph").innerHTML=g;
+  $("explic").innerHTML=`Calcul avec une ${mtxt} (${eur(u)} par station). L'année 1 : ${fmt(hi,1)} station${hi>=2?"s":""} × ${fmt(ni)} installateurs = <b>${fmt(hi*ni,1)} stations de plus</b>, soit ${eur(hi*ni*u)} de marge, pour ${eur(pp+pm)} de plateforme (participation et maintenance).${ng>0?` Avec ${fmt(ng)} installateur${ng>1?"s":""} de plus chaque année, ils sont ${fmt(ni+ng*(H-1))} l'année ${H}.`:""} Après l'engagement, seule la maintenance reste à payer.`;
+  // lectures des étapes
+  $("lecMarge").innerHTML=connue?`Une station vous laisse <b>${eur(us[0])}</b> de marge.`:`Une station vous laisse entre <b>${eur(pv*.2)}</b> (20 %) et <b>${eur(pv*.4)}</b> (40 %) de marge.`;
+  $("lecCout").innerHTML=`Sur ${fmt(pd)} ans : ${eur(pp)} + ${fmt(pd)} × ${eur(pm)} = <b>${eur(pp+pm*pd)}</b>, soit <b>${eur(Ca)} par an</b> en moyenne. Ensuite, si vous reconduisez : ${eur(pm)} par an.`;
+  let dem="";const D=((dm||0)+(dd||0))*12;
+  if(D>0){const p=S.map(x=>x/D*100);dem=`Avec ${fmt(D)} demandes par an pour tout le réseau${dd>0?"":" (celles reçues par Innoclair)"}, il suffit d'en transformer <b>${rg(p,1)} de plus sur 100</b> pour payer la plateforme.`}
   $("lecDem").innerHTML=dem||"Sans ce chiffre, le seuil reste exprimé en stations.";
-  $("synthese").innerHTML=`<b>La plateforme coûte ${eur(Ca)} par an.</b> Chaque station vendue en plus vous laisse ${ms.length>1?`${eur(us[0])} à ${eur(us[2])}`:eur(us[0])} de marge. Il faut donc <b>${rg(S,0)} stations de plus par an</b> pour tout le réseau, soit <b>${rg(parI,1)} par installateur</b>. Au-delà, chaque station vendue est un gain.${dem?" "+dem:""}`;
-  $("explic").innerHTML=`${fmt(hi,1)} station${hi>=2?"s":""} × ${fmt(ni)} installateurs = <b>${fmt(hi*ni,1)} stations de plus</b>, qui rapportent ${marges.length>1?`${eur(Math.min(...marges))} à ${eur(Math.max(...marges))}`:eur(mid)} de marge, moins ${eur(Ca)} de plateforme.`;
-  const s=v=>(v>=0?"+":"−")+eur(Math.abs(v));
-  $("net").className="big "+(lo>=0?"pos":hiN<0?"negv":"");
-  $("net").innerHTML=(nets.length>1?`${s(lo)} à ${s(hiN)}`:s(lo))+`<small>${fmt(hi*ni,1)} stations de plus pour le réseau, soit ${s(nets.length>1?(lo+hiN)/2*pd:lo*pd)} sur ${fmt(pd)} ans${nets.length>1?" (marge à 30 %)":""}</small>`;
+  $("synthese").innerHTML=`<b>La plateforme coûte ${eur(Ca)} par an pendant ${fmt(pd)} ans.</b> Chaque station vendue en plus vous laisse ${connue?eur(us[0]):`${eur(pv*.2)} à ${eur(pv*.4)}`} de marge. Il faut donc <b>${rg(S,0)} stations de plus par an</b> pour tout le réseau, soit <b>${rg(parI,1)} par installateur</b>. Au-delà, chaque station est un gain ; après ${fmt(pd)} ans, seule la maintenance reste à payer.${dem?" "+dem:""}`;
 }
 function joli(e){const n=val(e.target.id);if(n!=null&&Math.abs(n)>=1000)e.target.value=fmt(n)}
-["ni","pv","pp","pm","pd","mg","dm"].forEach(i=>{$(i).addEventListener("input",()=>{if(i==="mg")mark($("mg").value.trim());calc()});$(i).addEventListener("blur",e=>{joli(e);calc()})});
-$("hi").addEventListener("input",calc);
+["ni","ng","pv","pp","pm","pd","mg","dm","dd"].forEach(i=>{$(i).addEventListener("input",()=>{if(i==="mg")mark($("mg").value.trim());calc()});$(i).addEventListener("blur",e=>{joli(e);calc()})});
+$("hi").addEventListener("input",calc);$("hz").addEventListener("change",calc);
 function mark(v){document.querySelectorAll("#mgc button").forEach(b=>b.classList.toggle("on",b.dataset.m===v))}
 document.querySelectorAll("#mgc button").forEach(b=>b.addEventListener("click",()=>{$("mg").value=b.dataset.m;mark(b.dataset.m);calc()}));
-$("raz").addEventListener("click",()=>{ids.forEach(i=>$(i).value=dep[i]);mark("");calc()});
+$("raz").addEventListener("click",()=>{ids.forEach(i=>$(i).value=dep[i]);$("hz").value="10";mark("");calc()});
 const pas=[...document.querySelectorAll(".pas")];let k=0;
 const et=$("etapes");pas.forEach((p,i)=>{const b=document.createElement("button");b.type="button";b.title=p.dataset.titre;b.setAttribute("aria-label","Étape "+(i+1)+" : "+p.dataset.titre);b.onclick=()=>go(i);et.appendChild(b)});
 function go(i){k=Math.max(0,Math.min(pas.length-1,i));pas.forEach((p,j)=>p.classList.toggle("ici",j===k));[...et.children].forEach((b,j)=>{b.className=j<k?"fait":j===k?"ici":""});$("prec").style.visibility=k?"visible":"hidden";$("suiv").textContent=k===pas.length-1?"Recommencer":"Suivant";}
