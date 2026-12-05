@@ -107,6 +107,7 @@ summary{cursor:pointer;font-weight:600;color:var(--acier)}
 .cle span{display:block;font-size:14px;color:#c9d3de}
 .cle b{display:block;font:500 clamp(40px,5vw,56px)/1.05 Urbanist,sans-serif;letter-spacing:-.03em;color:#7fe0a8;margin-top:4px}
 .cle small{display:block;font-size:13px;color:#c9d3de;margin-top:4px}
+.cle.bas{background:rgba(244,167,44,.1);border-color:rgba(244,167,44,.4)}.cle.bas b{color:#f4a72c}
 .deuxg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
 .deuxg div{background:rgba(255,255,255,.06);border-radius:14px;padding:14px}
 .deuxg span{display:block;font-size:13px;color:#c9d3de}
@@ -197,7 +198,7 @@ summary{cursor:pointer;font-weight:600;color:var(--acier)}
     <span class="etiq"><i></i>Ce que vous y gagnez</span>
     <div class="curseur"><label for="hi">Si, grâce à l'outil, chaque installateur vend en plus par an<output id="hiOut"></output></label>
       <input type="range" id="hi" min="0" max="12" step="0.5" value="4.5"><p class="aide-c" id="hiAide"></p></div>
-    <div class="cle"><span>La participation est remboursée en</span><b id="rem">–</b><small id="remS"></small></div>
+    <div class="cle" id="cle"><span id="remT">La participation est remboursée en</span><b id="rem">–</b><small id="remS"></small></div>
     <div class="deuxg">
       <div><span>Puis chaque année, maintenance payée</span><b id="g2">–</b><small id="g2s"></small></div>
       <div><span>Gagné en tout sur <select id="hz"><option value="5">5 ans</option><option value="10" selected>10 ans</option><option value="15">15 ans</option></select></span><b id="g3">–</b><small id="g3s"></small></div>
@@ -231,9 +232,10 @@ function calc(){
   const connue=mg>0&&mg<=100,u=pv*(connue?mg:30)/100;
   const mtxt=connue?`une marge de ${fmt(mg,1)} %`:"une marge de 30 %, à remplacer par la vôtre à l'étape 2";
   const Ca=(pp+pm*pd)/pd,seuilI=Ca/u/ni,seuilR=Math.ceil(Ca/u);
-  const rgI=[20,40].map(m=>Ca/(pv*m/100)/ni);
-  $("seuilTxt").innerHTML=`Pour couvrir ce coût, il suffit en moyenne de <b>${fmt(seuilI,1)} station${seuilI>=2?"s":""} de plus par installateur et par an</b>, soit ${fmt(seuilR)} pour le réseau${connue?"":` (de ${fmt(Math.min(...rgI),1)} à ${fmt(Math.max(...rgI),1)} selon que votre marge est de 40 ou de 20 %)`}.`;
-  $("hiAide").textContent=`Repère : ${fmt(seuilI,1)} station${seuilI>=2?"s":""} couvrent le coût ; ${fmt(2*seuilI,1)}, c'est le double.`;
+  let sumN=0;for(let y=1;y<=pd;y++)sumN+=ni+ng*(y-1);
+  const hiReq=(pp+pm*pd)/(u*sumN),rgI=[20,40].map(m=>(pp+pm*pd)/(pv*m/100*sumN));
+  $("seuilTxt").innerHTML=`Pour couvrir ce coût, il suffit en moyenne de <b>${fmt(hiReq,1)} station${hiReq>=2?"s":""} de plus par installateur et par an</b>, soit ${fmt(seuilR)} pour le réseau${connue?"":` (de ${fmt(Math.min(...rgI),1)} à ${fmt(Math.max(...rgI),1)} selon que votre marge est de 40 ou de 20 %)`}.`;
+  $("hiAide").textContent=`Repère : à ${fmt(hiReq,1)} station${hiReq>=2?"s":""}, la participation et la maintenance sont payées sur les ${fmt(pd)} ans de l'engagement ; à ${fmt(2*hiReq,1)}, c'est le double.`;
   // année par année
   const Y=[];let cum=0,retour=null,cumNet=0,mois=null;
   for(let y=1;y<=Math.max(H,pd+1,30);y++){
@@ -243,9 +245,14 @@ function calc(){
     if(mois==null&&net>0&&cumNet+net>=pp){mois=(y-1)*12+Math.ceil((pp-cumNet)/(net/12));}
     cumNet+=net;Y.push({y,n,st,mar,cout,maint,cum,net});}
   const fmtM=m=>m<=12?`${fmt(m)} mois`:`${fmt(Math.floor(m/12))} an${m>=24?"s":""}${m%12?` et ${fmt(m%12)} mois`:""}`;
-  if(hi<=0){$("rem").textContent="–";$("remS").textContent="Déplacez le curseur.";}
-  else if(mois!=null){$("rem").textContent=fmtM(mois);$("remS").textContent=`grâce à la marge des ventes en plus, une fois la maintenance payée`;}
-  else{$("rem").textContent="pas à ce rythme";$("remS").textContent="la marge en plus ne couvre pas la maintenance : augmentez le curseur";}
+  const okR=hi>0&&mois!=null&&mois<=pd*12;
+  $("cle").classList.toggle("bas",hi>0&&!okR);
+  if(hi<=0){$("remT").textContent="La participation est remboursée en";$("rem").textContent="–";$("remS").textContent="Déplacez le curseur.";}
+  else if(okR){$("remT").textContent="La participation est remboursée en";$("rem").textContent=fmtM(mois);$("remS").textContent=`pendant l'engagement de ${fmt(pd)} ans, grâce à la marge des ventes en plus, maintenance payée`;}
+  else{const cible=Math.round(hiReq*10)/10,manque=Math.round((cible-hi)*10)/10;
+    $("remT").textContent=`Pour rembourser la participation pendant les ${fmt(pd)} ans de l'engagement, il faut`;
+    $("rem").textContent=`${fmt(hiReq,1)} stations`;
+    $("remS").textContent=`de plus par installateur et par an. À ${fmt(hi,1)}, ${manque>=.1?`il en manque ${fmt(manque,1)}`:"c'est presque : il en manque moins de 0,1"}.`;}
   const y1=Y[0];
   $("g2").textContent=sg(y1.net);$("g2").className=y1.net>=0?"pos":"negv";
   $("g2s").textContent=ng>0?`la 1re année, puis davantage chaque année avec les nouveaux installateurs`:`${fmt(y1.st,1)} stations de plus × ${eur(u)}, moins ${eur(pm)}`;
